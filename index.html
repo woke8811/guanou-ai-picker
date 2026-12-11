@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智选铺 · AI 选品助手 — 官鸥黑客松 2026</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <span class="logo">智</span>
+      <div>
+        <h1>智选铺 · AI 选品助手</h1>
+        <p>小商家的选品参谋：卖点 · 定价 · 文案，一键生成</p>
+      </div>
+    </div>
+    <span class="badge">官鸥黑客松 2026 · AI+现代商贸赛道</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h2>不知道卖什么、卖多少钱、怎么写文案？<br>输入一个商品，3 秒给你一份选品报告。</h2>
+    <p>专为小零售商、个体店主、直播带货新手设计：不用请运营、不用懂数据，<br>把商品信息填进来，卖点、定价、营销文案一次给齐，还能直接复制去发朋友圈、小红书、抖音。</p>
+    <div class="chips" id="sampleChips"></div>
+  </section>
+
+  <div class="grid">
+    <!-- 左：输入 -->
+    <section class="card form-card">
+      <h3>① 告诉我你的商品</h3>
+      <label>商品名称 <span class="req">*</span>
+        <input id="pName" type="text" placeholder="例如：云南小粒咖啡豆 500g" maxlength="40">
+      </label>
+      <label>商品类目
+        <select id="pCat">
+          <option value="food">食品特产</option>
+          <option value="beauty">美妆个护</option>
+          <option value="daily">日用百货</option>
+          <option value="cloth">服饰配饰</option>
+          <option value="home">家居好物</option>
+          <option value="digital">数码配件</option>
+        </select>
+      </label>
+      <div class="row2">
+        <label>进货成本（元）
+          <input id="pCost" type="number" min="0" step="0.01" placeholder="例如 28">
+        </label>
+        <label>你想卖的价格（元，可空）
+          <input id="pPrice" type="number" min="0" step="0.01" placeholder="例如 59">
+        </label>
+      </div>
+      <label>目标人群
+        <input id="pAudience" type="text" placeholder="例如：25–35 岁上班族、爱喝咖啡的年轻人" maxlength="40">
+      </label>
+      <label>商品亮点 / 备注（可选）
+        <textarea id="pNote" rows="2" placeholder="例如：高山种植、中度烘焙、带坚果香"></textarea>
+      </label>
+      <button id="goBtn" class="btn-primary">生成选品报告 →</button>
+      <button id="randBtn" class="btn-ghost">随便来一个示例</button>
+      <p class="hint">纯前端运行，不联网、不收费、不上传任何数据。示例数据内置于 data.js。</p>
+    </section>
+
+    <!-- 右：结果 -->
+    <section class="card result-card" id="resultCard">
+      <div class="empty" id="emptyState">
+        <div class="empty-ico">📦</div>
+        <p>还没有报告<br><span>填好左侧信息，点「生成选品报告」</span></p>
+      </div>
+
+      <div id="report" class="report" hidden>
+        <h3>② 选品报告：<span id="rName"></span></h3>
+
+        <div class="score-row">
+          <div class="score"><b id="sTotal">–</b><span>综合评分 / 100</span></div>
+          <div class="meters">
+            <div class="meter"><span>市场热度</span><i><em id="mHot"></em></i><b id="vHot"></b></div>
+            <div class="meter"><span>利润空间</span><i><em id="mProfit"></em></i><b id="vProfit"></b></div>
+            <div class="meter"><span>竞争强度</span><i><em id="mComp"></em></i><b id="vComp"></b></div>
+            <div class="meter"><span>上手难度</span><i><em id="mEasy"></em></i><b id="vEasy"></b></div>
+          </div>
+        </div>
+        <p class="verdict" id="rVerdict"></p>
+
+        <h4>💡 核心卖点</h4>
+        <ul class="points" id="rPoints"></ul>
+
+        <h4>💰 定价建议</h4>
+        <div class="price-box" id="rPrice"></div>
+
+        <h4>📣 营销文案 <span class="sub">（点右上角复制）</span></h4>
+        <div class="tabs">
+          <button class="tab active" data-tab="xiaohongshu">小红书</button>
+          <button class="tab" data-tab="douyin">抖音口播</button>
+          <button class="tab" data-tab="wechat">朋友圈</button>
+        </div>
+        <div class="copybox">
+          <button class="copy-btn" id="copyBtn">复制</button>
+          <pre id="rCopy"></pre>
+        </div>
+
+        <h4>⚠️ 风险与提醒</h4>
+        <ul class="risks" id="rRisks"></ul>
+
+        <button class="btn-ghost" id="saveBtn">⬇ 导出报告（.txt）</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="card how">
+    <h3>它是怎么工作的？</h3>
+    <ol>
+      <li><b>读懂商品：</b>按类目匹配卖点词库（产地、工艺、口感、功效……），结合你填的亮点组合成 4–6 条核心卖点。</li>
+      <li><b>算清账：</b>用成本反推建议售价区间、毛利率和心理定价点，避免“卖得多、赚得少”。</li>
+      <li><b>写好文案：</b>按小红书 / 抖音 / 朋友圈三种平台语气自动生成可直接发布的文案。</li>
+      <li><b>给个判断：</b>综合热度、利润、竞争、上手难度给出评分和一句话结论：值得上、谨慎试、还是先观望。</li>
+    </ol>
+    <p class="note">当前为黑客松原型：规则引擎 + 内置词库，零后端、零付费 API。决赛版本可接入真实电商热度数据与大模型文案。</p>
+  </section>
+</main>
+
+<footer>
+  <p>智选铺 · AI 选品助手 — 官鸥黑客松 2026（AI+现代商贸赛道）参赛作品 · 参赛者：woke8811 · 开源地址见 README</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
